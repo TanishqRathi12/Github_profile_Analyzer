@@ -1,25 +1,96 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-model GITHUB_PROFILE {
-  id           Int     @id @default(autoincrement())
-  name         String?
-  bio          String?
-  followers    Int?
-  following    Int?
-  public_repos Int?
-  top_languages String?
-  avatar_url   String?
-  analyzed_at   DateTime @default(now())
-  created_at    DateTime @default(now())
+model GithubProfile {
+  id               Int              @id @default(autoincrement())
+  githubId         Int              @unique
+  login            String           @unique
+  avatarUrl        String
+  htmlUrl          String
+  name             String?
+  company          String?
+  blog             String?
+  location         String?
+  email            String?
+  hireable         Boolean?
+  bio              String?
+  twitterUsername  String?
+  publicRepos      Int
+  publicGists      Int
+  followers        Int
+  following        Int
+  accountCreatedAt DateTime
+  accountUpdatedAt DateTime
+  totalStars       Int
+  totalForks       Int
+  accountAgeDays   Int
+  activityScore    Int
+  fetchedAt        DateTime         @default(now())
+  commitActivity   CommitActivity[]
+  languageStats    LanguageStat[]
+  repos            Repo[]
+  repoActivity     RepoActivity[]
+}
+
+model Repo {
+  id            Int           @id @default(autoincrement())
+  githubRepoId  Int
+  profileId     Int
+  name          String
+  fullName      String
+  description   String?
+  htmlUrl       String
+  language      String?
+  stars         Int
+  forks         Int
+  watchers      Int
+  openIssues    Int
+  size          Int
+  topics        String[]
+  isFork        Boolean
+  isArchived    Boolean
+  visibility    String
+  isTopRepo     Boolean       @default(false)
+  repoCreatedAt DateTime
+  repoUpdatedAt DateTime
+  pushedAt      DateTime
+  profile       GithubProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, githubRepoId])
+}
+
+model LanguageStat {
+  id        Int           @id @default(autoincrement())
+  profileId Int
+  language  String
+  count     Int
+  profile   GithubProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, language])
+}
+
+model CommitActivity {
+  id        Int           @id @default(autoincrement())
+  profileId Int
+  week      String
+  count     Int
+  profile   GithubProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, week])
+}
+
+model RepoActivity {
+  id        Int           @id @default(autoincrement())
+  profileId Int
+  month     String
+  count     Int
+  profile   GithubProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, month])
 }
